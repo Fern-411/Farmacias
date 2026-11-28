@@ -24,6 +24,20 @@ spring:
       data-locations: classpath:db/data.sql
       continue-on-error: true
 
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus,loggers
+  endpoint:
+    health:
+      show-details: always
+      probes:
+        enabled: true
+  metrics:
+    tags:
+      application: service-auth
+
 # Configuración de Seguridad y Bloqueo de Intentos (Guava Cache)
 security:
   auth:
