@@ -25,7 +25,7 @@
 ```bash
 docker-compose up -d --build
 ```
-- Frontend Web: `http://localhost` (Puerto 80)
+- Frontend Web: `http://localhost:8088` (Puerto 8088 / 80)
 - Backend API: `http://localhost:8080`
-- Base de datos Postgres: `localhost:5432`
-- pgAdmin 4: `http://localhost:5050` (Usuario: `admin@farmaciasperuanas.pe`)
+- Base de datos Postgres: `localhost:5445`
+- pgAdmin 4: `http://localhost:5055` (Usuario: `admin@farmaciasperuanas.pe`)
