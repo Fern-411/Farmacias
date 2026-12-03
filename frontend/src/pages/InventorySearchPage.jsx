@@ -27,6 +27,7 @@ import {
   createTransferOrder 
 } from '../services/mockData';
 import { sanitizeInput } from '../services/securityUtils';
+import { buscarInventarioApi } from '../services/api';
 import RouteMapModal from '../components/RouteMapModal';
 import TransferRequestModal from '../components/TransferRequestModal';
 
@@ -63,8 +64,32 @@ export default function InventorySearchPage({ currentBranch, onSelectTransfer })
   const [branchLimit, setBranchLimit] = useState('ALL'); // 5 | 10 | 'ALL'
   const [branchRegionFilter, setBranchRegionFilter] = useState('ALL'); // 'ALL' | 'Lima' | 'Sur' | 'Norte' | 'Centro'
   const [branchSearch, setBranchSearch] = useState('');
+  const [resultadosBackend, setResultadosBackend] = useState([]);
+  const [consultandoBackend, setConsultandoBackend] = useState(false);
 
   const cleanSearch = sanitizeInput(searchTerm);
+
+  // Consulta en vivo al API Gateway -> microservicio de Inventario (endpoint /api/v1/inventario/buscar)
+  useEffect(() => {
+    const term = searchTerm.trim();
+    if (term.length < 3) {
+      setResultadosBackend([]);
+      return;
+    }
+    let activo = true;
+    const timer = setTimeout(async () => {
+      setConsultandoBackend(true);
+      try {
+        const { data } = await buscarInventarioApi(term);
+        if (activo) setResultadosBackend(data);
+      } catch (e) {
+        if (activo) setResultadosBackend([]);
+      } finally {
+        if (activo) setConsultandoBackend(false);
+      }
+    }, 500);
+    return () => { activo = false; clearTimeout(timer); };
+  }, [searchTerm]);
 
   // Filtrado compuesto: Búsqueda de texto + Categoría terapéutica + Tipo (Marca vs Genérico)
   const filteredMeds = MEDICAMENTOS.filter(m => {
@@ -117,6 +142,9 @@ export default function InventorySearchPage({ currentBranch, onSelectTransfer })
     ? filteredNearbyBranches 
     : filteredNearbyBranches.slice(0, Number(branchLimit));
   const categories = ['ALL', ...new Set(MEDICAMENTOS.map(m => m.categoria || m.familia || 'Medicamentos').filter(Boolean))];
+
+  const stockBackendPorCodigo = {};
+  resultadosBackend.forEach(r => { stockBackendPorCodigo[r.codigoSucursal] = r.stockDisponible; });
 
   const handleOpenRouteMap = (targetBranch) => {
     setSelectedTargetBranch(targetBranch);
@@ -568,6 +596,7 @@ export default function InventorySearchPage({ currentBranch, onSelectTransfer })
                     displayedNearbyBranches.map((branch, idx) => {
                     const isOverstock = branch.estadoStock === 'SOBRESTOCK';
                     const isMifarma = branch.marca === 'Mifarma';
+                    const stockDisponible = branch.codigo ? (stockBackendPorCodigo[branch.codigo] ?? branch.stock) : branch.stock;
 
                     return (
                       <tr key={branch.id} className="hover:bg-blue-50/40 transition">
@@ -608,7 +637,7 @@ export default function InventorySearchPage({ currentBranch, onSelectTransfer })
 
                         {/* Stock Disponible */}
                         <td className="px-3 py-4 text-center font-mono font-black text-sm text-slate-900">
-                          {branch.stock} cjs
+                          {stockDisponible} cjs
                         </td>
 
                         {/* Autonomía */}
@@ -643,7 +672,7 @@ export default function InventorySearchPage({ currentBranch, onSelectTransfer })
                             {/* BOTÓN SOLICITAR TRASLADO CON SELECTOR DE CANTIDAD */}
                             <button
                               onClick={() => handleOpenTransferModal(branch)}
-                              disabled={branch.stock === 0}
+                              disabled={!stockDisponible}
                               className={`inline-flex items-center space-x-1.5 px-3.5 py-2 rounded-xl font-extrabold text-xs transition shadow-xs cursor-pointer ${
                                 isOverstock 
                                   ? "bg-emerald-700 hover:bg-emerald-800 text-white" 

@@ -14,6 +14,7 @@ import {
   Cpu
 } from 'lucide-react';
 import { SUCURSALES } from '../services/mockData';
+import { API_BASE_URL, loginApi } from '../services/api';
 import { sanitizeInput, loginRateLimiter, verifyHoneypot } from '../services/securityUtils';
 
 export default function LoginPage({ onLoginSuccess, onOpenLegalModal }) {
@@ -94,7 +95,7 @@ export default function LoginPage({ onLoginSuccess, onOpenLegalModal }) {
   // Probar estado de conectividad con microservicio ms-auth de PostgreSQL
   useEffect(() => {
     let isMounted = true;
-    fetch('http://localhost:8084/api/v1/auth/health')
+    fetch(`${API_BASE_URL}/auth/health`)
       .then(res => {
         if (res.ok && isMounted) setBackendStatus('ONLINE');
         else if (isMounted) setBackendStatus('OFFLINE_READY');
@@ -143,15 +144,11 @@ export default function LoginPage({ onLoginSuccess, onOpenLegalModal }) {
     const cleanPassword = password;
 
     try {
-      // Intento de autenticación real contra ms-auth (PostgreSQL + BCrypt)
-      const res = await fetch('http://localhost:8084/api/v1/auth/login', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ username: cleanUsername, password: cleanPassword })
-      });
+      // Intento de autenticación real contra ms-auth via API Gateway (PostgreSQL + BCrypt)
+      const { ok, status, data } = await loginApi({ username: cleanUsername, password: cleanPassword });
 
-      if (res.ok) {
-        const authData = await res.json();
+      if (ok) {
+        const authData = data;
         const branchMatch = SUCURSALES.find(s => s.id === Number(authData.sucursalId)) || SUCURSALES[0];
         
         onLoginSuccess({
@@ -165,19 +162,19 @@ export default function LoginPage({ onLoginSuccess, onOpenLegalModal }) {
         });
         return;
       } else {
-        const errJson = await res.json().catch(() => ({}));
-        if (res.status === 423 || errJson.error === 'ACCOUNT_LOCKED') {
+        const errJson = data || {};
+        if (status === 423 || errJson.error === 'ACCOUNT_LOCKED') {
           setErrorMessage(errJson.mensaje || 'Cuenta bloqueada temporalmente por 15 min tras exceder 5 intentos fallidos (Google Guava).');
           setIsSubmitting(false);
           return;
-        } else if (res.status === 401) {
+        } else if (status === 401) {
           setErrorMessage(errJson.mensaje || 'Credenciales inválidas en PostgreSQL.');
           setIsSubmitting(false);
           return;
         }
       }
     } catch {
-      // Backend no disponible en puerto 8084: Continuar con validación autenticada local conforme a PostgreSQL
+      // Backend no disponible via gateway: Continuar con validación autenticada local conforme a PostgreSQL
     } finally {
       setIsSubmitting(false);
     }
