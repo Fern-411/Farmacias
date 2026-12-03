@@ -1,0 +1,7 @@
+# Ejemplos de tareas programadas (cron) - Farmacias Peruanas
+
+# Backup diario de la base de datos (02:00)
+0 2 * * * /ruta/scripts/backup-db.sh
+
+# Limpieza de logs diaria (03:00)
+0 3 * * * /ruta/scripts/limpiar-logs.sh
