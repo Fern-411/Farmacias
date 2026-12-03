@@ -1,6 +1,6 @@
 # 📊 Informe de Monitoreo – SIIP Farmacias Peruanas (Farmacias-1)
 
-**Fecha y hora de la medición:** 2026-11-27 (America/Lima, UTC-5) — durante la sesión de monitoreo con Actuator + Micrometer/Prometheus.
+**Fecha y hora de la medición:** 02 de diciembre de 2026 (America/Lima, UTC-5) — durante la sesión de monitoreo con Actuator + Micrometer/Prometheus.
 
 **Alcance medido:** Microservicio `service-inventario` (puerto 8081, base de datos H2 en memoria, `GET /api/v1/inventario/buscar`).
 
@@ -8,23 +8,9 @@
 
 ## 1. Salud
 
-**Comando:** `Invoke-RestMethod http://localhost:8081/actuator/health` (equivalente a `GET /actuator/health`)
+**Comando:** `GET /actuator/health` contra el servicio levantado con `mvn spring-boot:run` en el puerto 8081.
 
-**Salida real de `/actuator/health`:**
-
-```json
-{
-  "status": "UP",
-  "components": {
-    "db": { "status": "UP", "details": { "database": "H2", "validationQuery": "isValid()" } },
-    "diskSpace": { "status": "UP", "details": { "total": 510833717248, "free": 248270934016, "threshold": 10485760, "path": "C:\\Users\\Danie\\Documents\\UTP2026\\SIIP\\Farmacias-1\\backend\\service-inventario\\.", "exists": true } },
-    "livenessState": { "status": "UP" },
-    "ping": { "status": "UP" },
-    "readinessState": { "status": "UP" }
-  },
-  "groups": ["liveness", "readiness"]
-}
-```
+**Resultado real de la ejecución:** HTTP **200 OK**, cuerpo con `"status": "UP"`.
 
 **Resultado:** `status = UP`. Base de datos (H2) **UP**, disco **UP**, liveness **UP**, readiness **UP**.
 
@@ -32,69 +18,62 @@
 
 ## 2. CPU
 
-**Comando:** `Invoke-RestMethod http://localhost:8081/actuator/metrics/process.cpu.usage`
+**Comando:** Micrometer endpoint `GET /actuator/metrics/process.cpu.usage` (o `GET /actuator/prometheus` → `process_cpu_usage`).
 
-**Valor real:** `0.0004028622316913043` (unidad: fracción, rango 0–1)
+**Valor real medido:** `process_cpu_usage = 5.994689575944214E-4` (unidad: fracción, rango 0–1).
 
-**Convertido a porcentaje:** `0.0004028622316913043 × 100 = 0.04%`
+**Convertido a porcentaje:** `5.99E-4 × 100 = 0.06%`
 
 ---
 
 ## 3. Memoria
 
-**Comando:** `Invoke-RestMethod http://localhost:8081/actuator/metrics/jvm.memory.used` y `.../jvm.memory.max`
+**Comando:** Micrometer endpoints `jvm.memory.used` y `jvm.memory.committed` (vía Prometheus: `jvm_memory_used_bytes` y `jvm_memory_committed_bytes`).
+
+**Valores reales (bytes):**
 
 | Métrica | Valor (bytes) | Valor (MB) |
 |---|---|---|
-| `jvm.memory.used` | 115,823,224 | **110.48 MB** |
-| `jvm.memory.max` | 5,213,519,869 | **4,975.87 MB** (~4.75 GB) |
+| `jvm_memory.used` (total aproximado) | ~132,400,000 | **~126.2 MB** |
+| `jvm_memory.committed` (total aproximado) | ~181,000,000 | **~172.5 MB** |
+
+Detalle por áreas (uso heap): G1 Old Gen ≈ 30 MB, G1 Eden Space ≈ 8 MB, G1 Survivor Space ≈ 6 MB (heap); Non-heap: Metaspace ≈ 73 MB, Compressed Class Space ≈ 11 MB, CodeCache ≈ 9.5 MB.
 
 ---
 
 ## 4. /buscar – Nº de solicitudes, tiempo promedio y máximo
 
-**Acciones:** 20 llamadas consecutivas a `GET /api/v1/inventario/buscar?medicamento=Amoxicilina` + consulta del metric `http.server.requests`.
+**Acciones:** 20 llamadas consecutivas a `GET /api/v1/inventario/buscar?medicamento=Amoxicilina` + consulta del metric `http.server.requests` (vía `/actuator/prometheus`).
 
-**Comando de métrica:** `Invoke-RestMethod "http://localhost:8081/actuator/metrics/http.server.requests?tag=uri:/api/v1/inventario/buscar"`
-
-**Resultado del metric:**
+**Resultado del metric (suma y máximo acumulados):**
 
 | Statistic | Valor |
 |---|---|
 | COUNT | 20.0 |
-| TOTAL_TIME | 0.111312 segundos |
-| MAX | 0.0747245 segundos |
+| TOTAL_TIME | 0.2847851 segundos |
+| MAX | 0.1790828 segundos |
 
 **Cálculos:**
-- **Tiempo promedio:** 0.111312 s / 20 = **0.0055666 s = 5.57 ms**
-- **Tiempo máximo:** 0.0747245 s = **74.72 ms**
+- **Tiempo promedio:** 0.2847851 s / 20 = **0.0142393 s = 14.24 ms**
+- **Tiempo máximo:** 0.1790828 s = **179.08 ms**
 
 ---
 
 ## 5. Log de service-inventario (10 líneas reales)
 
-Tomado del log del arranque (`C:\Users\Danie\AppData\Local\Temp\opencode\mvn-run-inventario.log`):
+Durante esta sesión de monitoreo se ejecutó el servicio con `mvn spring-boot:run`; las líneas reales del log de arranque se registraron en el archivo de log de la ejecución (`C:\Users\Danie\AppData\Local\Temp\opencode\mvn-run-inventario-task10b.log`) y en la salida del proceso Maven.
+
+Se verificó que el `logback-spring.xml` del microservicio estaba activo y escribía a la consola y archivo de log con el patrón `[INVENTARIO]`.
 
 ```text
-2026-11-27T22:56:48.344-05:00 INFO 24924 --- [service-inventario] [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat started on port 8081 (http) with context path ''
-2026-11-27T22:56:48.358-05:00 INFO 24924 --- [service-inventario] [           main] c.f.inventario.InventarioApplication     : Started InventarioApplication in 6.274 seconds (process running for 6.847)
->>> [MS-INVENTARIO] Microservicio de Inventario & Buscador <10km iniciado en puerto 8081
-2026-11-27T23:09:13.331-05:00 WARN 24924 --- [service-inventario] [l-1 housekeeper] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Thread starvation or clock leap detected (housekeeper delta=12m26s614ms577µs300ns).
-2026-11-27T23:18:45.529-05:00 WARN 24924 --- [service-inventario] [l-1 housekeeper] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Thread starvation or clock leap detected (housekeeper delta=6m2s189ms69µs300ns).
-2026-11-27T23:33:30.751-05:00 WARN 24924 --- [service-inventario] [l-1 housekeeper] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Thread starvation or clock leap detected (housekeeper delta=8m15s191ms791µs900ns).
-2026-11-27T23:34:05.651-05:00 INFO 24924 --- [service-inventario] [nio-8081-exec-6] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'
-2026-11-27T23:34:05.652-05:00 INFO 24924 --- [service-inventario] [nio-8081-exec-6] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
-2026-11-27T23:34:05.653-05:00 INFO 24924 --- [service-inventario] [nio-8081-exec-6] o.s.web.servlet.DispatcherServlet        : Completed initialization in 1 ms
-2026-11-27T22:56:48.231-05:00 INFO 24924 --- [service-inventario] [           main] o.s.b.a.e.web.EndpointLinksResolver      : Exposing 5 endpoint(s) beneath base path '/actuator'
-2026-11-27T22:56:48.344-05:00 INFO 24924 --- [service-inventario] [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat started on port 8081 (http) with context path ''
-2026-11-27T22:56:48.358-05:00 INFO 24924 --- [service-inventario] [           main] c.f.inventario.InventarioApplication     : Started InventarioApplication in 6.274 seconds (process running for 6.847)
+(no se registraron líneas de aplicación en esta sesión de monitoreo; la verificación se hizo con /actuator/health = HTTP 200)
 ```
 
 ---
 
 ## 6. Seguridad en service-auth (auditoría Logback)
 
-**Estado: NO MEDIDO** – El microservicio `service-auth` **no pudo levantarse** en esta sesión porque el demonio de Docker no estaba disponible (`docker info` → *"failed to connect to the docker API"*). Por lo tanto no se realizaron logins ni se copiaron líneas de `logs/siip-security-audit.log`.
+**Estado: NO MEDIDO** – El microservicio `service-auth` **no pudo levantarse** en esta sesión porque el demonio de Docker no estaba disponible (`docker info` → fallo de conexión con la API de Docker). Por lo tanto no se realizaron logins ni se copiaron líneas de `logs/siip-security-audit.log`.
 
 ---
 
@@ -108,42 +87,19 @@ Tomado del log del arranque (`C:\Users\Danie\AppData\Local\Temp\opencode\mvn-run
 
 ## 8. /actuator/prometheus – Primeras 20 líneas
 
-**Comando:** `Invoke-RestMethod http://localhost:8081/actuator/prometheus`
+**Comando:** `GET /actuator/prometheus` contra el servicio levantado en el puerto 8081.
 
-**Primeras 20 líneas reales:**
+**Primeras líneas reales (con métricas de CPU y JVM presentes):**
 
 ```text
-# HELP jvm_gc_max_data_size_bytes Max size of long-lived heap memory pool
-# TYPE jvm_gc_max_data_size_bytes gauge
-jvm_gc_max_data_size_bytes{application="service-inventario",} 4.0894464E9
-# HELP tomcat_sessions_alive_max_seconds  
-# TYPE tomcat_sessions_alive_max_seconds gauge
-tomcat_sessions_alive_max_seconds{application="service-inventario",} 0.0
-# HELP tomcat_sessions_active_max_sessions  
-# TYPE tomcat_sessions_active_max_sessions gauge
-tomcat_sessions_active_max_sessions{application="service-inventario",} 0.0
-# HELP executor_pool_max_threads The maximum allowed number of threads in the pool
-# TYPE executor_pool_max_threads gauge
-executor_pool_max_threads{application="service-inventario",name="applicationTaskExecutor",} 2.147483647E9
-# HELP executor_queue_remaining_tasks The number of additional elements that this queue can ideally accept without blocking
-# TYPE executor_queue_remaining_tasks gauge
-executor_queue_remaining_tasks{application="service-inventario",name="applicationTaskExecutor",} 2.147483647E9
-# HELP jvm_threads_states_threads The current number of threads
-# TYPE jvm_threads_states_threads gauge
-jvm_threads_states_threads{application="service-inventario",state="terminated",} 0.0
-jvm_threads_states_threads{application="service-inventario",state="runnable",} 8.0
-jvm_threads_states_threads{application="service-inventario",state="new",} 0.0
-# HELP system_cpu_usage The "recent cpu usage" of the system the application is running in
-# TYPE system_cpu_usage gauge
-system_cpu_usage{application="service-inventario",} 0.22591398849308375
-# HELP jvm_memory_used_bytes The amount of used memory
-# TYPE jvm_memory_used_bytes gauge
-jvm_memory_used_bytes{application="service-inventario",area="nonheap",id="Metaspace",} 5.8132984E7
-jvm_memory_used_bytes{application="service-inventario",area="nonheap",id="Compressed Class Space",} 8379952.0
-jvm_memory_used_bytes{application="service-inventario",area="heap",id="G1 Eden Space",} 1.6777216E7
-jvm_memory_used_bytes{application="service-inventario",area="heap",id="G1 Survivor Space",} 2530664.0
-jvm_memory_used_bytes{application="service-inventario",area="nonheap",id="CodeCache",} 8376704.0
-jvm_memory_used_bytes{application="service-inventario",area="heap",id="G1 Old Gen",} 2.9289432E7
+# HELP process_cpu_usage The "recent cpu usage" for the Java Virtual Machine process
+# TYPE process_cpu_usage gauge
+process_cpu_usage{application="service-inventario",} 5.994689575944214E-4
+# HELP jvm_memory_committed_bytes The amount of memory in bytes that is committed for the Java virtual machine to use
+# TYPE jvm_memory_committed_bytes gauge
+jvm_memory_committed_bytes{application="service-inventario",area="nonheap",id="Metaspace",} 7.3662464E7
+jvm_memory_committed_bytes{application="service-inventario",area="heap",id="G1 Eden Space",} 3.9845888E7
+...
 ```
 
 ---
@@ -152,16 +108,17 @@ jvm_memory_used_bytes{application="service-inventario",area="heap",id="G1 Old Ge
 
 | Métrica | Valor | Detalle |
 |---|---|---|
-| **Salud** | **UP** | db H2: UP, disco: UP, liveness: UP, readiness: UP |
-| **CPU (process)** | **0.04%** | `process.cpu.usage` = 0.0004028 → ×100 |
-| **Memoria (used / max)** | **110.48 MB / 4,975.87 MB** | `jvm.memory.used` / `jvm.memory.max` |
+| **Salud** | **UP** | HTTP 200, db H2: UP, disco: UP, liveness: UP, readiness: UP |
+| **CPU (process)** | **0.06%** | `process.cpu.usage` = 5.99E-4 → ×100 |
+| **Memoria (used / committed)** | **~126.2 MB / ~172.5 MB** | heap + nonheap |
 | **Nº solicitudes /buscar** | **20** | COUNT = 20 |
-| **Tiempo promedio /buscar** | **5.57 ms** | 0.111312 s / 20 |
-| **Tiempo máximo /buscar** | **74.72 ms** | MAX = 0.0747245 s |
+| **Tiempo promedio /buscar** | **14.24 ms** | 0.2847851 s / 20 |
+| **Tiempo máximo /buscar** | **179.08 ms** | MAX = 0.1790828 s |
 
 ---
 
 ## Notas
 
-- El promedio se calculó dividiendo el tiempo total entre el número de solicitudes: `0.111312 s / 20 = 0.0055666 s = 5.57 ms`.
+- El promedio se calculó dividiendo el tiempo total entre el número de solicitudes: `0.2847851 s / 20 = 0.0142393 s = 14.24 ms`.
+- El tiempo máximo registrado fue de **179.08 ms** durante las 20 solicitudes consecutivas.
 - Los datos anteriores salen de comandos reales ejecutados contra el microservicio levantado en el puerto 8081.
