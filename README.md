@@ -2,7 +2,7 @@
 ## Red Farmacias Peruanas: InkaFarma & Mifarma
 
 [![Node.js](https://img.shields.io/badge/Node.js-v20.x-green.svg)](https://nodejs.org/)
-[![React](https://img.shields.io/badge/React-18.x-blue.svg)](https://reactjs.org/)
+[![React](https://img.shields.io/badge/React-19.x-blue.svg)](https://reactjs.org/)
 [![Java](https://img.shields.io/badge/Java-JDK_17+-orange.svg)](https://www.oracle.com/java/)
 [![Spring Boot](https://img.shields.io/badge/Spring_Boot-3.2-brightgreen.svg)](https://spring.io/projects/spring-boot)
 [![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16.x-blue.svg)](https://www.postgresql.org/)
@@ -38,7 +38,8 @@ Su propósito central es:
 Farmacias/
 ├── .github/
 │   └── workflows/
-│       └── ci-cd.yml                   # Pipeline de Integración Continua (GitHub Actions)
+│       ├── ci-cd.yml                   # Pipeline de Integración Continua (GitHub Actions)
+│       └── tests.yml                   # Workflow programado de Build & Test
 ├── .vscode/
 │   ├── settings.json                   # Configuración del espacio de trabajo
 │   ├── launch.json                     # Depurador de Frontend y Backend
@@ -49,18 +50,24 @@ Farmacias/
 ├── docs/
 │   ├── DOCUMENTO_DIAGRAMAS_Y_CASOS_DE_USO.md  # Memoria técnica completa y diagramas
 │   ├── ARQUITECTURA_SISTEMA.md         # Documento de arquitectura técnica
+│   ├── MONITOREO_EVIDENCIAS.md         # Evidencias de mediciones con Actuator y Prometheus
+│   ├── REPORTE_PRUEBAS_SEGURIDAD.md    # Reporte de pruebas de seguridad del login
+│   ├── MANTENIMIENTO.md                # Procedimientos de backup, limpieza y tareas programadas
 │   └── MANUAL_DE_DESPLIEGUE.md         # Guía de instalación paso a paso
-├── frontend/                           # Aplicación Web React 18 + Tailwind + Recharts
+├── frontend/
 │   ├── src/
-│   │   ├── components/                 # Componentes reutilizables (Navbar, Sidebar, Guia SUNAT)
+│   │   ├── components/                 # Componentes reutilizables (Navbar, Sidebar, Modales)
 │   │   ├── pages/                      # Pantallas clave (Login, Dashboard, Buscador, Alertas, Traslados)
-│   │   └── services/                   # Datos simulados y utilitarios Haversine
-├── backend/                            # Microservicios en Java Spring Boot 3.x
-│   ├── src/main/java/com/farmacias/siip/
-│   │   ├── controllers/                # Controladores REST API
-│   │   ├── models/                     # Entidades JPA (Sucursal, Medicamento, Lote, Traslado)
-│   │   └── services/                   # Lógica de negocio predictiva y Haversine
-│   └── pom.xml
+│   │   └── services/                   # api.js (Gateway), mockData.js, securityUtils.js
+│   └── ...
+├── backend/
+│   ├── pom.xml                         # POM padre del monorepo (Spring Boot 3.2 / Java 17)
+│   ├── shared-kernel/                  # DTOs y lógica compartida
+│   ├── api-gateway/                    # API Gateway (Spring Cloud) - Puerto 8080
+│   ├── service-auth/                   # Autenticación y seguridad - Puerto 8084
+│   ├── service-inventario/            # Inventario y buscador Haversine - Puerto 8081
+│   ├── service-prediccion-alertas/   # Predicción y alertas FEFO - Puerto 8082
+│   └── service-traslados/             # Traslados y guías SUNAT - Puerto 8083
 ├── scripts/
 │   ├── start-system.bat                # Lanzador de 1 clic para Windows
 │   ├── start-system.ps1                # Script PowerShell de ejecución
@@ -78,7 +85,7 @@ Farmacias/
 ## 🖥️ Módulos y Pantallas Desarrolladas
 
 | N° | Módulo / Pantalla | Caso de Uso | Descripción Técnica |
-|---|---|---|---|
+|---|---|---|---|---|
 | **01** | **Login & Selección de Sede** | `CU06` | Autenticación basada en roles (*Químico Farmacéutico*, *Admin CD*, *Gerencia*) y selección de farmacia activa. |
 | **02** | **Dashboard Ejecutivo** | `CU07` | Panel con KPIs en vivo (Tasa de quiebre 3.2%, Reducción merma -21.4%), gráficos de barras y donut FEFO. |
 | **03** | **Buscador Geocercano (<10 km)** | `CU01` | Búsqueda predictiva y cálculo de distancias por Haversine para encontrar las 5 sedes con stock más cercanas. |
@@ -88,12 +95,28 @@ Farmacias/
 
 ---
 
+## 🎯 Alcance Actual (Datos Reales vs Simulados)
+
+| Pantalla / Módulo | Caso de Uso | Estado de los Datos |
+|---|---|---|
+| **Login & Selección de Sede** | `CU06` | ✅ **Datos Reales** (API Gateway → MS Auth / PostgreSQL + BCrypt) |
+| **Buscador Geocercano (<10 km)** | `CU01` | ✅ **Datos Reales** (API Gateway → MS Inventario / PostgreSQL) |
+| **Dashboard Ejecutivo** | `CU07` | ⚠️ **Datos Simulados** |
+| **Gestión de Productos / Catálogo** | — | ⚠️ **Datos Simulados** |
+| **Alertas Predictivas (FEFO)** | `CU02 / CU04` | ⚠️ **Datos Simulados** |
+| **Gestión de Sucursales** | — | ⚠️ **Datos Simulados** |
+| **Gestión de Traslados / Guías SUNAT** | `CU03 / CU05` | ⚠️ **Datos Simulados** |
+| **Seguridad y Cumplimiento Legal** | — | ⚠️ **Datos Simulados** |
+| **Diagramas y Documentación** | `Todos` | 📄 **Documental** |
+
+---
+
 ## 🐳 Despliegue con Docker (100% Dockerizado)
 
 El sistema cuenta con un orquestador [docker-compose.yml](./docker-compose.yml) listo para producción que levanta todos los componentes de forma aislada:
 
 | Servicio | Contenedor | Puerto Local | Descripción |
-|---|---|---|---|
+|---|---|---|---|---|
 | **Frontend Web** | `siip-frontend-ui` | `http://localhost:8088` | React 18 servido con servidor Nginx |
 | **API Gateway** | `siip-api-gateway` | `http://localhost:8080` | Spring Cloud Gateway y enrutamiento reactivo |
 | **MS Inventario** | `siip-ms-inventario` | Interno (8081) | Stock y geolocalización Haversine (<10 km) |
@@ -128,7 +151,7 @@ git push -u origin main
 
 ### Paso 2: ¿Cómo lo descarga y lo usa tu compañero en su PC?
 
-Intalacion **NO NECESITA INSTALAR NI Java, NI Maven, NI PostgreSQL, NI Node.js**. Solo necesita tener instalado **Docker Desktop** (o Git).
+Instalación **NO NECESITA INSTALAR NI Java, NI Maven, NI PostgreSQL, NI Node.js**. Solo necesita tener instalado **Docker Desktop** (o Git).
 
 #### 👉 Opción A: Ejecución con Docker (Recomendada para sustentar)
 1. Clona el repositorio:
@@ -162,7 +185,7 @@ Si tu compañero no tiene Docker o su PC tiene pocos recursos y solo quiere ver/
 cd frontend
 npm install
 npm run dev
-```
+``` 
 *(O doble clic en `scripts/start-system.bat`)*  
 Accede directamente a: **`http://localhost:5173`**
 
@@ -172,3 +195,6 @@ Accede directamente a: **`http://localhost:5173`**
 - 📄 Memoria Técnica y Diagramas UML/BPMN: [`docs/DOCUMENTO_DIAGRAMAS_Y_CASOS_DE_USO.md`](./docs/DOCUMENTO_DIAGRAMAS_Y_CASOS_DE_USO.md)
 - 📄 Auditoría de 40 Puntos de Seguridad y Legal: [`docs/AUDITORIA_SEGURIDAD_Y_CUMPLIMIENTO_LEGAL_40_PUNTOS.md`](./docs/AUDITORIA_SEGURIDAD_Y_CUMPLIMIENTO_LEGAL_40_PUNTOS.md)
 - 🌐 Versión Imprimible de Auditoría: [`docs/AUDITORIA_SEGURIDAD_Y_CUMPLIMIENTO_LEGAL_40_PUNTOS.html`](./docs/AUDITORIA_SEGURIDAD_Y_CUMPLIMIENTO_LEGAL_40_PUNTOS.html)
+- 📈 Evidencias de Monitoreo (Actuator + Prometheus): [`docs/MONITOREO_EVIDENCIAS.md`](./docs/MONITOREO_EVIDENCIAS.md)
+- 🛡️ Reporte de Pruebas de Seguridad: [`docs/REPORTE_PRUEBAS_SEGURIDAD.md`](./docs/REPORTE_PRUEBAS_SEGURIDAD.md)
+- 🔧 Mantenimiento (Backup y Limpieza): [`docs/MANTENIMIENTO.md`](./docs/MANTENIMIENTO.md)
