@@ -42,4 +42,4 @@ jobs:
           cache: maven
 
       - name: Compilar con Maven
-        run: cd backend && mvn -B clean package -DskipTests
+        run: cd backend && mvn -B clean package
