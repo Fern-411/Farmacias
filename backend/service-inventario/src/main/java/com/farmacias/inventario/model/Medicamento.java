@@ -54,6 +54,6 @@ public class Medicamento {
     @Column(nullable = false)
     private Integer umbralSeguridad;
 
-    @Column(nullable = false, precision = 5, scale = 1)
+    @Column(nullable = false)
     private Double consumoPromedioDiario;
 }
