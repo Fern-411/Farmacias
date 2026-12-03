@@ -1,6 +1,7 @@
 package com.farmacias.inventario.controllers;
 
 import com.farmacias.inventario.services.HaversineGeoService;
+import com.farmacias.inventario.services.InventarioService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
@@ -16,9 +17,11 @@ public class InventarioController {
     private static final Logger log = LoggerFactory.getLogger(InventarioController.class);
 
     private final HaversineGeoService geoService;
+    private final InventarioService inventarioService;
 
-    public InventarioController(HaversineGeoService geoService) {
+    public InventarioController(HaversineGeoService geoService, InventarioService inventarioService) {
         this.geoService = geoService;
+        this.inventarioService = inventarioService;
     }
 
     @GetMapping("/cercanos")
@@ -48,27 +51,7 @@ public class InventarioController {
         log.info("Buscando medicamento: {}", medicamento);
 
         try {
-            // Simulación georreferenciada de sedes InkaFarma/Mifarma cercanas
-            Map<String, Object> s1 = new HashMap<>();
-            s1.put("nombreSucursal", "InkaFarma - San Isidro Las Begonias");
-            s1.put("codigoSucursal", "SUC-001");
-            s1.put("distanciaKm", 1.85);
-            s1.put("stockDisponible", 145);
-            resultado.add(s1);
-
-            Map<String, Object> s2 = new HashMap<>();
-            s2.put("nombreSucursal", "Mifarma - Miraflores Ovalo Gutiérrez");
-            s2.put("codigoSucursal", "SUC-002");
-            s2.put("distanciaKm", 3.20);
-            s2.put("stockDisponible", 80);
-            resultado.add(s2);
-
-            Map<String, Object> s3 = new HashMap<>();
-            s3.put("nombreSucursal", "InkaFarma - Javier Prado Este");
-            s3.put("codigoSucursal", "SUC-003");
-            s3.put("distanciaKm", 5.12);
-            s3.put("stockDisponible", 210);
-            resultado.add(s3);
+            resultado = inventarioService.buscar(medicamento);
 
             boolean sinStock = resultado.stream()
                     .allMatch(s -> ((Number) s.get("stockDisponible")) == null
