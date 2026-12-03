@@ -136,4 +136,23 @@ class AuthServiceImplTest {
         // El 5to intento debe bloquear la cuenta
         assertThrows(IllegalStateException.class, () -> authService.authenticate(username, "bad_pass", "127.0.0.1"));
     }
+
+    @Test
+    @DisplayName(" TDD 4: El registro debe guardar la contrasena con hash BCrypt")
+    void registrarUsuario_DebeGuardarPasswordConHashBcript() {
+        // Arrange
+        when(usuarioDao.existsByUsername("qf_mendoza")).thenReturn(false);
+        when(rolDao.findByCodigo("ROLE_FARMACEUTICO")).thenReturn(Optional.empty());
+        when(rolDao.save(any(Rol.class))).thenReturn(Rol.builder().id(1L).codigo("ROLE_FARMACEUTICO").nombre("Quimico Farmaceutico").build());
+        when(usuarioDao.save(any(Usuario.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+        // Act
+        Usuario registrado = authService.registrarUsuario("qf_mendoza", "password123", "Ronny", "Mendoza", "ROLE_FARMACEUTICO", 1L);
+
+        // Assert
+        assertNotNull(registrado);
+        assertNotEquals("password123", registrado.getPasswordHash());
+        assertTrue(passwordEncoder.matches("password123", registrado.getPasswordHash()));
+        verify(usuarioDao, times(1)).save(any(Usuario.class));
+    }
 }
