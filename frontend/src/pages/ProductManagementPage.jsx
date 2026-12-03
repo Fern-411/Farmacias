@@ -49,6 +49,7 @@ import {
   executeDirectTransfer
 } from '../services/mockData';
 import { sanitizeInput } from '../services/securityUtils';
+import DemoDataNotice from '../components/DemoDataNotice';
 import TransferRequestModal from '../components/TransferRequestModal';
 import ProductDetailModal from '../components/ProductDetailModal';
 
@@ -367,6 +368,8 @@ export default function ProductManagementPage({ currentBranch, currentUser, onSe
 
   return (
     <div className="space-y-6 w-full">
+      
+      <DemoDataNotice />
       
       {/* Barra Superior con Selector de Rol RBAC y Acciones Principales */}
       <div className="bg-white p-5 sm:p-6 rounded-3xl border border-slate-200 shadow-sm flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4">

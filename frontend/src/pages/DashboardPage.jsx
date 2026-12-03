@@ -23,6 +23,7 @@ import {
   Cell
 } from 'recharts';
 import { MEDICAMENTOS, INVENTARIO_DATA, LOTES_CADUCIDAD, TRASLADOS_SUGERIDOS } from '../services/mockData';
+import DemoDataNotice from '../components/DemoDataNotice';
 
 export default function DashboardPage({ currentBranch, onNavigate }) {
   const [dataVersion, setDataVersion] = React.useState(0);
@@ -55,6 +56,8 @@ export default function DashboardPage({ currentBranch, onNavigate }) {
 
   return (
     <div className="space-y-6 w-full">
+      
+      <DemoDataNotice />
       
       {/* Header Banner with Location Context */}
       <div className="bg-gradient-to-r from-slate-900 via-blue-900 to-slate-900 rounded-3xl p-6 text-white shadow-xl flex flex-col md:flex-row items-start md:items-center justify-between gap-4 border border-slate-800">

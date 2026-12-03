@@ -32,6 +32,7 @@ import {
   rejectTransferOrder
 } from '../services/mockData';
 import { sanitizeInput } from '../services/securityUtils';
+import DemoDataNotice from '../components/DemoDataNotice';
 import GuiaRemisionModal from '../components/GuiaRemisionModal';
 
 export default function TransfersPage({ extraTransfers = [] }) {
@@ -210,6 +211,8 @@ export default function TransfersPage({ extraTransfers = [] }) {
 
   return (
     <div className="space-y-6 w-full">
+      
+      <DemoDataNotice />
       
       {/* Header Principal */}
       <div className="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4">
