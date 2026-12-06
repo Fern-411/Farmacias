@@ -67,11 +67,11 @@ export default function Sidebar({
     },
     {
       id: 'diagrams',
-      label: 'Diagramas & Casos de Uso',
+      label: 'Proyecto Final & DevOps',
       icon: Layers,
-      badge: 'UTP',
+      badge: 'S18',
       badgeColor: 'bg-blue-600 text-white',
-      desc: 'BPMN, UML, DER, Gantt y WBS'
+      desc: 'Canvas, SRS, Despliegue y Monitoreo'
     },
     {
       id: 'compliance',
