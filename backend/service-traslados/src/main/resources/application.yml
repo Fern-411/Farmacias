@@ -6,6 +6,19 @@ spring:
     name: service-traslados
   datasource:
     url: ${SPRING_DATASOURCE_URL:jdbc:h2:mem:trasladosdb;DB_CLOSE_DELAY=-1}
-    driver-class-name: org.h2.Driver
-    username: sa
-    password: 
+    username: ${SPRING_DATASOURCE_USERNAME:sa}
+    password: ${SPRING_DATASOURCE_PASSWORD:}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  endpoint:
+    health:
+      show-details: always
+      probes:
+        enabled: true
+  metrics:
+    tags:
+      application: service-traslados

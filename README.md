@@ -50,6 +50,7 @@ Farmacias/
 ├── docs/
 │   ├── DOCUMENTO_DIAGRAMAS_Y_CASOS_DE_USO.md  # Memoria técnica completa y diagramas
 │   ├── ARQUITECTURA_SISTEMA.md         # Documento de arquitectura técnica
+│   ├── PLAN_DE_MONITOREO.md            # Plan de monitoreo, niveles Logback y KPIs SLA
 │   ├── MONITOREO_EVIDENCIAS.md         # Evidencias de mediciones con Actuator y Prometheus
 │   ├── REPORTE_PRUEBAS_SEGURIDAD.md    # Reporte de pruebas de seguridad del login
 │   ├── MANTENIMIENTO.md                # Procedimientos de backup, limpieza y tareas programadas
@@ -179,6 +180,7 @@ Accede directamente a: **`http://localhost:5173`**
 - 📄 Memoria Técnica y Diagramas UML/BPMN: [`docs/DOCUMENTO_DIAGRAMAS_Y_CASOS_DE_USO.md`](./docs/DOCUMENTO_DIAGRAMAS_Y_CASOS_DE_USO.md)
 - 📄 Auditoría de 40 Puntos de Seguridad y Legal: [`docs/AUDITORIA_SEGURIDAD_Y_CUMPLIMIENTO_LEGAL_40_PUNTOS.md`](./docs/AUDITORIA_SEGURIDAD_Y_CUMPLIMIENTO_LEGAL_40_PUNTOS.md)
 - 🌐 Versión Imprimible de Auditoría: [`docs/AUDITORIA_SEGURIDAD_Y_CUMPLIMIENTO_LEGAL_40_PUNTOS.html`](./docs/AUDITORIA_SEGURIDAD_Y_CUMPLIMIENTO_LEGAL_40_PUNTOS.html)
+- 📊 Plan Documentado de Monitoreo y KPIs: [`docs/PLAN_DE_MONITOREO.md`](./docs/PLAN_DE_MONITOREO.md)
 - 📈 Evidencias de Monitoreo (Actuator + Prometheus): [`docs/MONITOREO_EVIDENCIAS.md`](./docs/MONITOREO_EVIDENCIAS.md)
 - 🛡️ Reporte de Pruebas de Seguridad: [`docs/REPORTE_PRUEBAS_SEGURIDAD.md`](./docs/REPORTE_PRUEBAS_SEGURIDAD.md)
 - 🔧 Mantenimiento (Backup y Limpieza): [`docs/MANTENIMIENTO.md`](./docs/MANTENIMIENTO.md)

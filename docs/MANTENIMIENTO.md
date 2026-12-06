@@ -54,10 +54,10 @@ bash scripts/limpiar-logs.sh
 
 ### Windows
 
-Con el script `scripts/programar-tareas.ps1` se registran dos tareas diarias:
+Con el script `scripts/programar-tareas.ps1` se registran de forma idempotente (`-Force`) dos tareas diarias en el Programador de Tareas de Windows ejecutando `powershell.exe -NoProfile -ExecutionPolicy Bypass`:
 
-- `SIIP_Backup_Database` a las 02:00 (backup de la base de datos).
-- `SIIP_Limpiar_Logs` a las 03:00 (limpieza de logs).
+- `SIIP_Backup_Database` a las 02:00 (backup diario de PostgreSQL en `backups/` con retención de 7 días).
+- `SIIP_Limpiar_Logs` a las 03:00 (limpieza de logs antiguos de más de 30 días en `logs/`).
 
 ### Linux / cualquier sistema
 
@@ -76,9 +76,9 @@ Con el archivo `scripts/crontab.txt` se definen las tareas:
 El workflow `.github/workflows/tests.yml` se ejecuta con:
 
 - `schedule` diario (cron `0 6 * * *`).
-- `workflow_dispatch` para ejecucion manual.
+- `workflow_dispatch` para ejecución manual.
 
-Compila y ejecuta las pruebas del backend con Maven.
+Compila y ejecuta tanto las pruebas unitarias del backend (`mvn -B clean package` con JUnit 5) como el linter (`npm run lint`), pruebas de lógica/seguridad (`node --test test/*.test.js`) y build de producción del frontend (`npm run build`).
 
 ## 5. Verificacion
 
