@@ -35,7 +35,7 @@ export default function DiagramsPage() {
     { id: 'diseno_arq', label: '5. BPMN, MVC & DER (8 Tablas)', icon: Workflow },
     { id: 'pruebas_seguridad', label: '6. Pruebas & Seguridad (S13–S14)', icon: ShieldCheck },
     { id: 'despliegue_monitoreo', label: '7. Despliegue & Monitoreo (S15–S16)', icon: Activity },
-    { id: 'mantenimiento_final', label: '8. Mantenimiento & Sustentación (S17–S18)', icon: Wrench }
+    { id: 'mantenimiento_final', label: '8. Mantenimiento, Versionamiento & S18', icon: Wrench }
   ];
 
   const canvasBlocks = [
@@ -69,6 +69,9 @@ export default function DiagramsPage() {
         </div>
 
         <div className="flex flex-col sm:flex-row gap-2 items-start sm:items-center">
+          <div className="px-3 py-1.5 rounded-xl text-[11px] font-bold bg-indigo-50 border border-indigo-200 text-indigo-800">
+            Versión: v2.0.0 (SemVer / Git)
+          </div>
           <div className={`px-3 py-1.5 rounded-xl text-[11px] font-bold border ${
             gatewayOnline
               ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
@@ -462,6 +465,15 @@ export default function DiagramsPage() {
               <div className="p-4 bg-blue-50/70 rounded-2xl border border-blue-200 space-y-1.5">
                 <div className="font-black text-blue-900">06:00 AM • Cron CI/CD Pruebas</div>
                 <p className="text-slate-700"><code>.github/workflows/tests.yml</code> ejecuta diariamente Maven JUnit 5 + Frontend Oxlint, Node Tests y Vite Build.</p>
+              </div>
+            </div>
+
+            <div className="p-4 bg-indigo-50/70 rounded-2xl border border-indigo-200 text-xs space-y-2">
+              <div className="font-black text-indigo-900">Control de Versionamiento Git/GitHub (SemVer v2.0.0 + PRs #1–#9)</div>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-slate-700">
+                <div><strong>Ramas y PRs:</strong> 9 Pull Requests integrados (<code>feature/01..08</code> y <code>test/09</code>) + flujo colaborativo en <code>main</code> (&gt;64 commits).</div>
+                <div><strong>Tags SemVer:</strong> <code>v1.0.0</code> (Base PRs) → <code>v1.1.0</code> (PostgreSQL/Guava) → <code>v1.2.0</code> (TDD/OWASP) → <code>v1.3.0</code> (Actuator/Cron) → <code>v2.0.0</code> (Final S18).</div>
+                <div><strong>Trazabilidad:</strong> <code>CHANGELOG.md</code>, <code>docs/PRUEBAS_VERSIONAMIENTO_GIT.md</code> y validación CI en cada commit.</div>
               </div>
             </div>
 
