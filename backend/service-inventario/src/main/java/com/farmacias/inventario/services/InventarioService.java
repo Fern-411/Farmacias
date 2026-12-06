@@ -47,8 +47,8 @@ public class InventarioService {
             return resultado;
         }
 
+        List<Inventario> inventarios = inventarioRepository.findAll();
         for (Medicamento med : medicamentos) {
-            List<Inventario> inventarios = inventarioRepository.findAll();
             for (Inventario inv : inventarios) {
                 if (inv.getMedicamento() == null || inv.getMedicamento().getId() == null) {
                     continue;
@@ -68,6 +68,9 @@ public class InventarioService {
                     continue;
                 }
                 Map<String, Object> respuesta = new HashMap<>();
+                respuesta.put("medicamentoId", med.getId());
+                respuesta.put("codigoEan", med.getCodigoEan());
+                respuesta.put("medicamentoNombre", med.getNombreComercial());
                 respuesta.put("nombreSucursal", sucursal.getNombre());
                 respuesta.put("codigoSucursal", sucursal.getCodigo());
                 respuesta.put("distanciaKm", distanciaKm);

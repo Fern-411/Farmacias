@@ -46,6 +46,7 @@ spring:
           '[/**]':
             allowedOrigins: 
               - "http://localhost:5173"
+              - "http://localhost:8088"
               - "http://localhost"
               - "https://siip.farmaciasperuanas.pe"
             allowedMethods:
@@ -66,7 +67,7 @@ management:
   endpoints:
     web:
       exposure:
-        include: health,info,metrics,prometheus,loggers
+        include: health,info,metrics,prometheus
   endpoint:
     health:
       show-details: always

@@ -14,7 +14,7 @@ import {
   Cpu
 } from 'lucide-react';
 import { SUCURSALES } from '../services/mockData';
-import { API_BASE_URL, loginApi } from '../services/api';
+import { loginApi, checkAuthHealthApi } from '../services/api';
 import { sanitizeInput, loginRateLimiter, verifyHoneypot } from '../services/securityUtils';
 
 export default function LoginPage({ onLoginSuccess, onOpenLegalModal }) {
@@ -95,10 +95,9 @@ export default function LoginPage({ onLoginSuccess, onOpenLegalModal }) {
   // Probar estado de conectividad con microservicio ms-auth de PostgreSQL
   useEffect(() => {
     let isMounted = true;
-    fetch(`${API_BASE_URL}/auth/health`)
-      .then(res => {
-        if (res.ok && isMounted) setBackendStatus('ONLINE');
-        else if (isMounted) setBackendStatus('OFFLINE_READY');
+    checkAuthHealthApi()
+      .then(isUp => {
+        if (isMounted) setBackendStatus(isUp ? 'ONLINE' : 'OFFLINE_READY');
       })
       .catch(() => {
         if (isMounted) setBackendStatus('OFFLINE_READY');

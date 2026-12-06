@@ -65,31 +65,28 @@ export default function InventorySearchPage({ currentBranch, onSelectTransfer })
   const [branchRegionFilter, setBranchRegionFilter] = useState('ALL'); // 'ALL' | 'Lima' | 'Sur' | 'Norte' | 'Centro'
   const [branchSearch, setBranchSearch] = useState('');
   const [resultadosBackend, setResultadosBackend] = useState([]);
-  const [consultandoBackend, setConsultandoBackend] = useState(false);
 
   const cleanSearch = sanitizeInput(searchTerm);
+  const activeMed = MEDICAMENTOS.find(m => m.id === selectedMedId) || MEDICAMENTOS[0];
 
   // Consulta en vivo al API Gateway -> microservicio de Inventario (endpoint /api/v1/inventario/buscar)
   useEffect(() => {
-    const term = searchTerm.trim();
+    const term = (activeMed?.nombreComercial || cleanSearch).trim();
     if (term.length < 3) {
       setResultadosBackend([]);
       return;
     }
     let activo = true;
     const timer = setTimeout(async () => {
-      setConsultandoBackend(true);
       try {
         const { data } = await buscarInventarioApi(term);
         if (activo) setResultadosBackend(data);
-      } catch (e) {
+      } catch {
         if (activo) setResultadosBackend([]);
-      } finally {
-        if (activo) setConsultandoBackend(false);
       }
     }, 500);
     return () => { activo = false; clearTimeout(timer); };
-  }, [searchTerm]);
+  }, [activeMed?.nombreComercial, cleanSearch]);
 
   // Filtrado compuesto: Búsqueda de texto + Categoría terapéutica + Tipo (Marca vs Genérico)
   const filteredMeds = MEDICAMENTOS.filter(m => {
@@ -107,7 +104,6 @@ export default function InventorySearchPage({ currentBranch, onSelectTransfer })
     return matchSearch && matchCategory && matchType;
   });
 
-  const activeMed = MEDICAMENTOS.find(m => m.id === selectedMedId) || MEDICAMENTOS[0];
   const localInv = (INVENTARIO_DATA[currentBranch.id] || []).find(i => i.medicamentoId === activeMed.id);
   const localStock = localInv ? localInv.stockActual : 0;
   const localEstado = localInv ? localInv.estado : 'SIN_STOCK';
@@ -144,7 +140,16 @@ export default function InventorySearchPage({ currentBranch, onSelectTransfer })
   const categories = ['ALL', ...new Set(MEDICAMENTOS.map(m => m.categoria || m.familia || 'Medicamentos').filter(Boolean))];
 
   const stockBackendPorCodigo = {};
-  resultadosBackend.forEach(r => { stockBackendPorCodigo[r.codigoSucursal] = r.stockDisponible; });
+  if (dataVersion === 0) {
+    resultadosBackend.forEach(r => {
+      const sameEan = r.codigoEan && activeMed.codigoEAN && r.codigoEan === activeMed.codigoEAN;
+      const sameName = r.medicamentoNombre && activeMed.nombreComercial &&
+        r.medicamentoNombre.toLowerCase().includes(activeMed.nombreComercial.split(' ')[0].toLowerCase());
+      if (sameEan || sameName || (!r.codigoEan && !r.medicamentoNombre)) {
+        stockBackendPorCodigo[r.codigoSucursal] = r.stockDisponible;
+      }
+    });
+  }
 
   const handleOpenRouteMap = (targetBranch) => {
     setSelectedTargetBranch(targetBranch);

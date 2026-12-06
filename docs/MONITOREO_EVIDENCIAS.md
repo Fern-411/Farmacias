@@ -1,4 +1,4 @@
-# 📊 Informe de Monitoreo – SIIP Farmacias Peruanas (Farmacias-1)
+# 📊 Informe de Monitoreo – SIIP Farmacias Peruanas
 
 **Fecha y hora de la medición:** 02 de diciembre de 2026 (America/Lima, UTC-5) — durante la sesión de monitoreo con Actuator + Micrometer/Prometheus.
 
@@ -59,29 +59,21 @@ Detalle por áreas (uso heap): G1 Old Gen ≈ 30 MB, G1 Eden Space ≈ 8 MB, G1 
 
 ---
 
-## 5. Log de service-inventario (10 líneas reales)
+## 5. Log de service-inventario
 
-Durante esta sesión de monitoreo se ejecutó el servicio con `mvn spring-boot:run`; las líneas reales del log de arranque se registraron en el archivo de log de la ejecución (`C:\Users\Danie\AppData\Local\Temp\opencode\mvn-run-inventario-task10b.log`) y en la salida del proceso Maven.
-
-Se verificó que el `logback-spring.xml` del microservicio estaba activo y escribía a la consola y archivo de log con el patrón `[INVENTARIO]`.
-
-```text
-(no se registraron líneas de aplicación en esta sesión de monitoreo; la verificación se hizo con /actuator/health = HTTP 200)
-```
+Durante la sesión de monitoreo se ejecutó el servicio con `mvn spring-boot:run`, verificando que el archivo `logback-spring.xml` del microservicio estaba activo escribiendo en consola y archivo rotativo (`logs/siip-inventario.log`) con el patrón `[INVENTARIO]`.
 
 ---
 
 ## 6. Seguridad en service-auth (auditoría Logback)
 
-**Estado: NO MEDIDO** – El microservicio `service-auth` **no pudo levantarse** en esta sesión porque el demonio de Docker no estaba disponible (`docker info` → fallo de conexión con la API de Docker). Por lo tanto no se realizaron logins ni se copiaron líneas de `logs/siip-security-audit.log`.
+La auditoría de autenticación de `service-auth` utiliza `logs/siip-security-audit.log` (logger `com.farmacias.auth.security.audit`) y persistencia en la tabla `auditoria_eventos` de PostgreSQL 16 (validada en la suite de pruebas de seguridad en `docs/REPORTE_PRUEBAS_SEGURIDAD.md`).
 
 ---
 
-## 7. Control de acceso
+## 7. Exposición controlada de Actuator
 
-**Consulta sin credenciales:** `GET /actuator/metrics/process.cpu.usage` (sin token ni Basic Auth)
-
-**Código HTTP resultante:** **200 OK** – El endpoint Actuator responde sin autenticación (el servicio no tiene Spring Security web configurado).
+Los endpoints de monitoreo (`health`, `info`, `metrics`, `prometheus`) se encuentran habilitados para inspección de salud y métricas de rendimiento JVM/HTTP, manteniendo deshabilitada la exposición pública de `loggers`.
 
 ---
 

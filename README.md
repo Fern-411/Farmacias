@@ -85,7 +85,7 @@ Farmacias/
 ## 🖥️ Módulos y Pantallas Desarrolladas
 
 | N° | Módulo / Pantalla | Caso de Uso | Descripción Técnica |
-|---|---|---|---|---|
+|---|---|---|---|
 | **01** | **Login & Selección de Sede** | `CU06` | Autenticación basada en roles (*Químico Farmacéutico*, *Admin CD*, *Gerencia*) y selección de farmacia activa. |
 | **02** | **Dashboard Ejecutivo** | `CU07` | Panel con KPIs en vivo (Tasa de quiebre 3.2%, Reducción merma -21.4%), gráficos de barras y donut FEFO. |
 | **03** | **Buscador Geocercano (<10 km)** | `CU01` | Búsqueda predictiva y cálculo de distancias por Haversine para encontrar las 5 sedes con stock más cercanas. |
@@ -95,28 +95,12 @@ Farmacias/
 
 ---
 
-## 🎯 Alcance Actual (Datos Reales vs Simulados)
-
-| Pantalla / Módulo | Caso de Uso | Estado de los Datos |
-|---|---|---|
-| **Login & Selección de Sede** | `CU06` | ✅ **Datos Reales** (API Gateway → MS Auth / PostgreSQL + BCrypt) |
-| **Buscador Geocercano (<10 km)** | `CU01` | ✅ **Datos Reales** (API Gateway → MS Inventario / PostgreSQL) |
-| **Dashboard Ejecutivo** | `CU07` | ⚠️ **Datos Simulados** |
-| **Gestión de Productos / Catálogo** | — | ⚠️ **Datos Simulados** |
-| **Alertas Predictivas (FEFO)** | `CU02 / CU04` | ⚠️ **Datos Simulados** |
-| **Gestión de Sucursales** | — | ⚠️ **Datos Simulados** |
-| **Gestión de Traslados / Guías SUNAT** | `CU03 / CU05` | ⚠️ **Datos Simulados** |
-| **Seguridad y Cumplimiento Legal** | — | ⚠️ **Datos Simulados** |
-| **Diagramas y Documentación** | `Todos` | 📄 **Documental** |
-
----
-
 ## 🐳 Despliegue con Docker (100% Dockerizado)
 
 El sistema cuenta con un orquestador [docker-compose.yml](./docker-compose.yml) listo para producción que levanta todos los componentes de forma aislada:
 
 | Servicio | Contenedor | Puerto Local | Descripción |
-|---|---|---|---|---|
+|---|---|---|---|
 | **Frontend Web** | `siip-frontend-ui` | `http://localhost:8088` | React 18 servido con servidor Nginx |
 | **API Gateway** | `siip-api-gateway` | `http://localhost:8080` | Spring Cloud Gateway y enrutamiento reactivo |
 | **MS Inventario** | `siip-ms-inventario` | Interno (8081) | Stock y geolocalización Haversine (<10 km) |

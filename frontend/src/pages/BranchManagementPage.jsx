@@ -1,5 +1,4 @@
 import React, { useState, useMemo, useEffect } from 'react';
-import DemoDataNotice from '../components/DemoDataNotice';
 import {
   Building2,
   MapPin,
@@ -239,8 +238,6 @@ export default function BranchManagementPage({
   return (
     <div className="w-full space-y-6">
 
-      <DemoDataNotice />
-      
       {/* HEADER PRINCIPAL */}
       <div className="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div>

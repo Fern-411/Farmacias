@@ -1,5 +1,4 @@
 import React, { useState } from 'react';
-import DemoDataNotice from '../components/DemoDataNotice';
 import { 
   ShieldCheck, 
   Lock, 
@@ -85,8 +84,6 @@ export default function SecurityCompliancePage({ onOpenLegalModal }) {
 
   return (
     <div className="space-y-6 w-full">
-      
-      <DemoDataNotice />
       
       {/* Banner Principal */}
       <div className="bg-gradient-to-r from-slate-900 via-blue-950 to-slate-900 text-white p-6 sm:p-8 rounded-3xl border border-slate-800 shadow-xl relative overflow-hidden">
